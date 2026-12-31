@@ -13,13 +13,13 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Two items wait for the three open scope questions (what an AI may do, Gemini routes, where reports live).
-- MCP and product names (Claude, ChatGPT, Gemini) are named because the owner asked for them.
+- Clarified 2026-12-31 (3 questions): look up + record (off by default); reports in chat and saved in the app; Gemini dropped.
+- MCP and product names (Claude, ChatGPT) are named because the owner asked for them.

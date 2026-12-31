@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft (scope questions open, see Clarifications)
+**Status**: Draft (clarified 2026-12-31)
 
 **Input**: User description: "Create a great MCP server for this Finance Tracker web server to use its services from any
 other LLM. Make sure that Gemini can also access and work with this MCP server. Using this MCP server we need to create
@@ -14,9 +14,9 @@ great visual reports using Claude, ChatGPT, Gemini or any other capable frontier
 
 ### Session 2026-12-31
 
-- Open: what a connected AI may do in the first version (look up only, or also record).
-- Open: which Gemini routes count as "works with Gemini", since Google limits custom apps in the Gemini app to the US.
-- Open: whether visual reports are kept in the app or only shown in the chat.
+- Q: What may a connected AI do in the first version? → A: Look up and record. Recording is off by default and switched on per assistant. Bulk delete, reset, import, export and user management are never offered.
+- Q: Where do visual reports live? → A: Interactive in the chat where the assistant supports it, plus a private saved report page in the app that can be reopened, refreshed and downloaded as an image or PDF.
+- Q: Which Gemini routes must work? → A: Gemini is dropped for now, to keep the module simple. The connection follows the open standard, so Gemini may work later, but it is neither tested nor promised. Claude and ChatGPT are the supported assistants.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,7 +52,7 @@ the report.
 
 **Why this priority**: This is the outcome the owner asked for, and it must not depend on one AI's drawing skills.
 
-**Independent Test**: Ask three different assistants for the same report on the demo household. Each gives a report whose
+**Independent Test**: Ask the supported assistants for the same report on the demo household. Each gives a report whose
 totals equal the Reports screen to the paisa, readable on a phone and a desktop, with a working link.
 
 **Acceptance Scenarios**:
@@ -63,14 +63,15 @@ totals equal the Reports screen to the paisa, readable on a phone and a desktop,
    the user can hover for values and drill from category to payee.
 3. **Given** an assistant that cannot, **When** the report is made, **Then** the user gets a short written summary and a
    private link that opens the full report in the browser.
-4. **Given** a report, **When** the user opens it in the app, **Then** they can download it as an image or a PDF.
+4. **Given** a report, **When** the user opens Reports › Saved in the app, **Then** it is listed there and they can reopen it,
+   refresh it with current figures, rename or delete it, and download it as an image or a PDF.
 5. **Given** commentary written by the AI, **When** it is shown, **Then** it is marked as written by that AI, apart from the
    app's own figures.
 6. **Given** a period with no data, **When** a report is asked for, **Then** the report says so plainly and draws no empty charts.
 
 ---
 
-### User Story 3 - Record by asking (Priority: P2, scope open)
+### User Story 3 - Record by asking (Priority: P2)
 
 The user says "Add 450 rupees at Fresh Mart from Cash" and the assistant records it, if the user has allowed recording
 for that assistant.
@@ -90,21 +91,6 @@ added, marked in the history as made by that assistant, and can be undone.
 4. **Given** the same request sent twice by the assistant, **When** it arrives again, **Then** it is recorded once.
 
 ---
-
-### User Story 4 - Use it with Gemini (Priority: P1)
-
-A Gemini user connects to Finance Tracker and does the same as in stories 1 and 2.
-
-**Why this priority**: Named by the owner as a must.
-
-**Independent Test**: Connect Gemini by each route in scope and complete the story 1 and story 2 tests.
-
-**Acceptance Scenarios**:
-
-1. **Given** Google's command-line Gemini, **When** the user adds the connection and signs in, **Then** questions and reports work.
-2. **Given** a Google account that is allowed custom apps in the Gemini app, **When** the user adds the connection on
-   gemini.google.com, **Then** questions and reports work there.
-3. **Given** a Gemini that does not show interactive views, **When** a report is made, **Then** the summary and private link appear.
 
 ### Edge Cases
 
@@ -149,17 +135,19 @@ A Gemini user connects to Finance Tracker and does the same as in stories 1 and 
   with a private link.
 - **FR-011**: Reports MUST meet the app's standards: light and dark, phone and desktop, a table for every chart, not relying on
   colour alone, Indian number format.
-- **FR-012**: A report opened in the app MUST be downloadable as an image and a PDF.
+- **FR-012**: Reports MUST be saved privately in the app, where the user can reopen, refresh, rename, delete and download them as an
+  image and a PDF. Saved reports hold the design and commentary, and their figures are calculated when opened.
 - **FR-013**: AI-written commentary MUST be marked as such, shown as plain text only.
 
-**Recording (scope open)**
+**Recording**
 
 - **FR-014**: Recording MUST be off by default and allowed per assistant.
 - **FR-015**: Changes made by an assistant MUST follow the app's rules, be recorded once, be undoable, and name the assistant in the history.
 
-**Gemini and others**
+**Supported assistants**
 
-- **FR-016**: Stories 1 and 2 MUST pass with Claude, ChatGPT and Gemini, on each route in scope, before the module is done.
+- **FR-016**: Stories 1 to 3 MUST pass with Claude before the module is done, and with ChatGPT on an account where OpenAI allows custom
+  connections. Other assistants that follow the open standard are not blocked, but are not tested.
 - **FR-017**: A help page MUST give the connection steps for each supported assistant and its known limits.
 
 **Privacy**
@@ -179,7 +167,7 @@ A Gemini user connects to Finance Tracker and does the same as in stories 1 and 
 
 - **SC-001**: A user connects an assistant and gets a first correct answer within 3 minutes, following the help page.
 - **SC-002**: For a fixed set of 30 questions on the demo household, every figure returned equals the app's screens exactly.
-- **SC-003**: The same report request in Claude, ChatGPT and Gemini gives a complete report, with identical totals, in at least 9 of 10 tries each.
+- **SC-003**: The same report request in each supported assistant gives a complete report, with identical totals, in at least 9 of 10 tries.
 - **SC-004**: Tests that try to read another user's data, exceed a permission, or reach a forbidden action succeed 0 times, by any route.
 - **SC-005**: Answers arrive within 3 seconds, and reports within 5, with 20,000 transactions.
 - **SC-006**: Report pages pass the accessibility checks used for other screens at desktop and phone widths.
@@ -199,7 +187,8 @@ A Gemini user connects to Finance Tracker and does the same as in stories 1 and 
 
 ## Sources checked (2026-12-31)
 
-- Gemini app custom apps (18+, US, personal account, English, added on the web): https://support.google.com/gemini/answer/17209137
-- Google's reviewed route for developers: https://developers.google.com/connected-apps/mcp
+- Claude custom connections (every plan; one on Free): https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
+- ChatGPT custom connections (Business, Enterprise and Edu, on the web): https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt
+- Gemini app custom apps (US only, reason for dropping it): https://support.google.com/gemini/answer/17209137
 - Interactive views in the chat (MCP Apps): https://modelcontextprotocol.io/extensions/apps/overview
 - Permission scopes do not limit database access: https://supabase.com/docs/guides/auth/oauth-server/token-security
