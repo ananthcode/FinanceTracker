@@ -13,7 +13,7 @@ Run on 2026-12-31 against the local Supabase stack, on branch `011-ai-connection
 | Integration | 123 passed; R11: `connect` 11, `answers` 11, `record` 9, `performance` 1, using the real MCP client library |
 | End-to-end, `next dev` | 141 tests: 134 passed, 0 failed, 7 skipped (they need a production build) |
 | `r11-assistants` on a production build | 3 passed |
-| Speed checks of earlier modules, production build | 6 of 7 passed (R2 to R4, R6, R8, R10); R7's month change **failed**, see below |
+| Speed checks of earlier modules, production build | 6 of 7 passed; R7's month change was measured wrongly, see below |
 | Type check, lint | no errors; 3 lint warnings that were there before (`r10-us2-spreadsheets`) |
 
 ## Requirements and criteria
@@ -34,8 +34,8 @@ Run on 2026-12-31 against the local Supabase stack, on branch `011-ai-connection
 - The category report took 45 s right after 20,000 transactions arrived, for the app's own Reports page too (research R11-08). Now about 0.1 s.
 - The recording switch jumped back until the page refreshed; the chat's "Open in Finance Tracker" button was unreadable on a light chat with the
   dark theme. Both fixed.
-- R7 SC-003: with 100 plan items and 24 months of links, changing the month took 1.11 to 1.21 s in 6 of 6 runs, over its 1 s limit. The first
-  time it was measured on a production build. This module does not change the payment plan. Open.
+- R7 SC-003: the month change was reported as 1.1 to 1.2 s, over its 1 s limit. The spec was counting its own waiting: timed inside the page
+  it takes 0.4 to 0.7 s. The spec is corrected on the branch `fix/plan-month-speed`.
 - `next build` stops once with a warning: Next.js 16.4.3 has known security holes, fixed in 16.4.5. Not changed in this module.
 
 ## Not covered yet
