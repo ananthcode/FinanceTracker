@@ -20,7 +20,7 @@ replaced on use; using a replaced one after 60 seconds disconnects the assistant
 
 ## `public.ai_reports` (select own)
 
-`id` · `user_id` · `title` 1-120 · `design` jsonb (≤ 64 KB, no figures) · `made_by` (assistant name or null) · `created_at` · `updated_at`. At most 200 per
+`id` · `user_id` · `title` 1-120 · `design` jsonb (≤ 64 KB, no figures) · `made_by` (the assistant that last designed it, or null) · `created_at` · `updated_at`. At most 200 per
 user. Removed by a data reset and by erasure.
 
 ## Report design (core, version 1)

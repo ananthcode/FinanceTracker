@@ -19,19 +19,23 @@ connections sign in with OAuth).
 ## R11-02 One gate in the database, closed by default
 
 **Decision**: the MCP server calls the database with the public key plus the connection key in the `x-ft-assistant` header. PostgREST runs
-`app.ai_gate()` before every request (`pgrst.db_pre_request`). With the header it checks the key, its connection and the user's status,
-refuses any path not on a short list (`AI_NOT_ALLOWED`), then becomes that user (`authenticated`, own id) for that one request, so all
-existing row rules apply. Without the header it does nothing.
+`app.ai_gate()` before every request (`pgrst.db_pre_request`). With the header it checks the key, its connection and the user's status, then
+that one request runs as the role `ft_assistant` with the user's own id. The role can do only what is granted to it by name. Without the
+header the gate does nothing.
+
+**Changed while building**: the plan was a list of allowed paths, with the request becoming `authenticated`. A role of its own is stricter:
+the database itself refuses everything not granted, including whatever later modules add, and column by column for tables.
 
 **Fails closed**: if the gate is ever missing, the request stays anonymous, which can read nothing.
 
-**Verified** 2026-12-31 locally: identity switches, only listed paths answer, a reset is refused, and without the key nothing is readable.
+## R11-03 What the role allows
 
-## R11-03 What the list allows
+Reads (own rows, listed columns): accounts, groups, categories, tags, payees, transactions, plan, templates, preferences and saved reports.
+Calls: report readers, search, balances, `ai_touch`, `ai_report_save`, `ai_record`. Not granted: attachments, interest rates, the history,
+profiles, sync, reset, import, users. `ai_gate.test.sql` lists everything the role can reach, so an accidental grant fails the tests.
 
-Reads: the user's own accounts, groups, categories, tags, payees, transactions, rates, plan, templates, attachment names, preferences and
-saved reports. Calls: report readers, search, balances, `ai_touch`, `ai_report_save`, `ai_record`. Everything else, now and in later
-modules, is refused until added here.
+`search_transactions` and `to_confirm_count` now run with the database's rights, so that the role needs no more table rights than listed. Both
+filter on the caller's own id, as before.
 
 `ai_record` also needs "Allow recording" on that connection, takes only creating or editing transactions (at most 10 at a time), and
 uses the same appliers as the app.
@@ -61,3 +65,9 @@ page offers its print view.
 
 Text from records is returned as data. The damage a misled assistant could do is limited by R11-03: with recording off, nothing changes;
 with it on, transactions can be added or edited, each named in the history and correctable by the user.
+
+## R11-08 Speed with many records
+
+The category report took 45 s for a user who had just received 20,000 transactions: PostgreSQL still expected none and picked a plan that
+walked the user's whole list for every row. `20270101000005` drops a condition that said the same thing twice (a posting always has its
+transaction's user), which leaves only the quick plan. The Reports page uses the same reader.
