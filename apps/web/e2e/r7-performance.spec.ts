@@ -17,7 +17,10 @@ test.skip(process.env.E2E_PRODUCTION !== "1", "SC-003 is measured against a prod
 async function timed(page: Page, label: string, limit: number, step: () => Promise<void>) {
   const started = Date.now();
   await step();
-  const elapsed = Date.now() - started;
+  report(label, limit, Date.now() - started);
+}
+
+function report(label: string, limit: number, elapsed: number) {
   test.info().annotations.push({ type: "elapsed", description: `${label}: ${elapsed} ms` });
   console.log(`SC-003 ${label}: ${elapsed} ms`);
   expect(elapsed, `${label} took ${elapsed} ms`).toBeLessThan(limit);
@@ -43,9 +46,27 @@ test("plan < 2 s and a month change < 1 s with 100 items and 24 months of links 
     await expect(page.locator("#plan-month")).toHaveText(monthName(thisMonth));
     await expect(page.locator("table").first().locator("[data-plan-row]")).toHaveCount(100);
   });
-  await timed(page, "month change", 1000, async () => {
-    await page.getByRole("link", { name: `Previous month, ${monthName(monthAfter(-1))}` }).click();
-    await expect(page.locator("#plan-month")).toHaveText(monthName(monthAfter(-1)));
-    await expect(page.locator("table").first().locator("[data-plan-row][data-status='paid']")).toHaveCount(100);
-  });
+  // Timed inside the page, from the click until the new month is complete and painted. `expect` looks again
+  // only after 100, 250, 500 and 1,000 ms, which would add up to half a second that no user sees.
+  const target = monthName(monthAfter(-1));
+  await page.evaluate((month) => {
+    const w = window as unknown as { monthChange: Promise<number> };
+    w.monthChange = new Promise((resolve) => {
+      let clicked = 0;
+      document.addEventListener("click", () => (clicked = performance.now()), { once: true, capture: true });
+      const complete = () =>
+        document.getElementById("plan-month")?.textContent === month &&
+        document.querySelector("table")?.querySelectorAll("[data-plan-row][data-status='paid']").length === 100;
+      const observer = new MutationObserver(() => {
+        if (!complete()) return;
+        observer.disconnect();
+        requestAnimationFrame(() => setTimeout(() => resolve(Math.round(performance.now() - clicked))));
+      });
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    });
+  }, target);
+  await page.getByRole("link", { name: `Previous month, ${target}` }).click();
+  await expect(page.locator("#plan-month")).toHaveText(target);
+  await expect(page.locator("table").first().locator("[data-plan-row][data-status='paid']")).toHaveCount(100);
+  report("month change", 1000, await page.evaluate(() => (window as unknown as { monthChange: Promise<number> }).monthChange));
 });

@@ -14,7 +14,7 @@ generated demo household). Steps are in [quickstart.md](quickstart.md).
 | Integration | `pnpm --filter @ft/web test:int` | 16 files, 80 passed. R7: `plan-sync` (push/pull round trip, two devices merging one item-month, occurrence id SQL = TS on 50 random pairs, preferences forward-only); `/api/me` now expects `planNudge` and `planCheckedMonth`; demo load counts the plan. |
 | End-to-end (Playwright) | `pnpm exec playwright test` (every module, R1–R7) | **110 passed, 5 skipped** (the five production-only performance checks), 0 failed, in 21.7 min |
 | Typecheck / Lint | `pnpm typecheck`, `pnpm lint` | PASS, no warnings |
-| Performance | `r7-performance` with `E2E_PRODUCTION=1` | Not measured on a production build (see below) |
+| Performance | `r7-performance` with `E2E_PRODUCTION=1` | PASS on a production build, 2026-12-31 (see below) |
 
 **Fixes found by the runs:**
 - At 390 px the comparison table's horizontal scroll area could not be focused (axe
@@ -25,11 +25,11 @@ generated demo household). Steps are in [quickstart.md](quickstart.md).
   stale socket files, which were moved aside. On a fresh server all five passed, and the full run above
   is clean.
 
-**Performance (SC-003):** the spec seeds 100 items with 24 months of linked payments (2,400
-transactions) and times the plan screen (< 2 s) and a month change (< 1 s). Run once against the dev
-server only to check the spec works: the seed and flow ran, and the plan screen took 4.6 s in dev mode
-(which compiles and renders without production optimisations) — not a production figure. Like R6, it
-needs a production build on a quiet machine; this machine had about 3 GB free with the emulator running.
+**Performance (SC-003):** the spec seeds 100 items with 24 months of linked payments (2,400 transactions). On a production build
+on 2026-12-31, four runs: plan screen 1.02 to 1.18 s (< 2 s), month change **0.63 to 0.66 s** (< 1 s). The first version of the
+spec reported 1.1 to 1.2 s for the month change, because Playwright's `expect` looks again only after 100, 250, 500 and 1,000 ms. The month
+change is now timed inside the page, from the click until the month is complete and painted. With the server's answer held back by
+700 ms, the spec reports 1.3 s and fails, as it should.
 
 ## Quickstart rows → evidence
 
@@ -62,5 +62,3 @@ needs a production build on a quiet machine; this machine had about 3 GB free wi
 - Android (US6, T036): the plan, Pay and link, the item form, the nudge and the setting on Android,
   carried to the Android phase. The phone's sync already pulls the new entities and link fields, and
   the row mappers read them (T005).
-- SC-003 timings on a production build: the spec is ready (`r7-performance.spec.ts`) but was not run on
-  a production build here.
