@@ -1,6 +1,7 @@
 // @ft/core — framework-agnostic domain logic shared by web and mobile (constitution VII).
 // No React, React Native or Supabase imports are allowed in this package.
 export * from "./money/format";
+export * from "./money/compact";
 export * from "./money/parse";
 export * from "./dates";
 export * from "./auth/password-policy";
@@ -15,6 +16,7 @@ export * from "./people";
 export * from "./transactions";
 export * from "./interest";
 export * from "./reports";
+export * from "./ai-reports";
 export * from "./plan";
 export * from "./templates";
 export * from "./attachments";
