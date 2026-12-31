@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeReturn } from "@/lib/transactions";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
@@ -8,7 +9,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const next = url.searchParams.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeReturn(next ?? undefined, "/");
   const failure = (reason: string) => NextResponse.redirect(new URL(`/sign-in?error=${reason}`, url.origin));
 
   // Errors from the Before User Created / Custom Access Token hooks come back as query params.

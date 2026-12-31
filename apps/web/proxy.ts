@@ -77,7 +77,9 @@ export async function proxy(request: NextRequest) {
     if (isPublic(pathname)) return response;
     const url = request.nextUrl.clone();
     url.pathname = "/sign-in";
-    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    // R11: an approval request lives in its query string; other pages only need their path.
+    const next = pathname === "/oauth/authorize" ? pathname + request.nextUrl.search : pathname;
+    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(next)}`;
     return NextResponse.redirect(url);
   }
 
@@ -97,7 +99,7 @@ export async function proxy(request: NextRequest) {
       }
       const url = request.nextUrl.clone();
       url.pathname = "/sign-in";
-      url.search = "?reason=idle";
+      url.search = pathname === "/oauth/authorize" ? `?reason=idle&next=${encodeURIComponent(pathname + request.nextUrl.search)}` : "?reason=idle";
       const redirect = NextResponse.redirect(url);
       redirect.cookies.delete(LAST_ACTIVE_COOKIE);
       return redirect;

@@ -29,6 +29,17 @@ export function createBearerClient(config: PublicConfig, accessToken: string): S
 }
 
 /**
+ * Client acting as a connected AI assistant (R11): the publishable key plus the assistant's own access key.
+ * The database gate (app.ai_gate) turns the key into the user it belongs to, with the assistant's few rights.
+ */
+export function createAssistantClient(config: PublicConfig, accessKey: string): SupabaseClient {
+  return createClient(config.url, config.anonKey, {
+    global: { headers: { "x-ft-assistant": accessKey } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/**
  * Privileged client (service role). Server-only: refuses to run where `window` exists so the key
  * can never be bundled into a browser by mistake (constitution VI).
  */

@@ -104,6 +104,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {v.label}
           </Link>
         ))}
+        <Link href="/reports/saved" className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+          Saved
+        </Link>
       </nav>
       <PeriodPicker key={`${view}-${preset}-${period.from}-${period.to}`} preset={preset} from={period.from} to={period.to} presets={presets} />
       <p className="text-sm text-muted-foreground">

@@ -69,13 +69,13 @@ const common = {
 const of = z.enum(["spending", "income"]);
 const against = z.enum(["previous", "last_year"]);
 
-export const reportBlockSchema = z.discriminatedUnion("type", [
+const blocksWith = <C extends z.ZodType<string>>(category: C) => z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("key_figures"), ...common, figures: z.array(z.enum(REPORT_FIGURES)).min(1).max(6), compare: against.optional() }),
   z.strictObject({
     type: z.literal("trend"),
     ...common,
     measures: z.array(z.enum(REPORT_MEASURES)).min(1).max(3).optional(),
-    categories: z.array(categoryId).min(1).max(6).optional().describe("Instead of measures: one line per category"),
+    categories: z.array(category).min(1).max(6).optional().describe("Instead of measures: one line per category"),
     style: z.enum(["bars", "lines"]).optional(),
   }),
   z.strictObject({
@@ -83,7 +83,7 @@ export const reportBlockSchema = z.discriminatedUnion("type", [
     ...common,
     of,
     by: z.enum(["category", "payee"]),
-    category: categoryId.optional().describe("Only this category and its sub-categories"),
+    category: category.optional().describe("Only this category and its sub-categories"),
     limit: z.int().min(3).max(20).optional(),
   }),
   z.strictObject({ type: z.literal("comparison"), ...common, of, by: z.enum(["category", "payee"]), against, limit: z.int().min(3).max(20).optional() }),
@@ -92,6 +92,9 @@ export const reportBlockSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("matrix"), ...common, of, limit: z.int().min(3).max(15).optional() }),
   z.strictObject({ type: z.literal("commentary"), title: common.title, width: common.width, text: text(2000) }),
 ]);
+export const reportBlockSchema = blocksWith(categoryId);
+/** As an assistant writes it: categories by name or id, to be looked up before the design is checked. */
+export const reportBlockInputSchema = blocksWith(z.string().trim().min(1).max(200).describe('Category name or id, or "uncategorised"'));
 export type ReportBlock = z.output<typeof reportBlockSchema>;
 
 export const reportDesignSchema = z.strictObject({

@@ -43,7 +43,9 @@ begin
     insert into public.ai_reports (user_id, title, design, made_by)
     values (v_user, p_title, p_design, auth.jwt() ->> 'assistant_name') returning id into v_id;
   else
-    update public.ai_reports r set title = p_title, design = p_design, updated_at = now()
+    -- The words are now this assistant's.
+    update public.ai_reports r set title = p_title, design = p_design, updated_at = now(),
+                                   made_by = coalesce(auth.jwt() ->> 'assistant_name', r.made_by)
      where r.id = p_id and r.user_id = v_user returning r.id into v_id;
     if v_id is null then
       raise exception 'NOT_FOUND';

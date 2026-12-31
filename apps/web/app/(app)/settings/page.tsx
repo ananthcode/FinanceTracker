@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { DEFAULT_PREFERENCES } from "@ft/core";
 import { todayInZone } from "@ft/core";
-import { attachmentUsage, getPreferences, getProfile, hasNoData, myOpenImport } from "@ft/db";
+import { attachmentUsage, getPreferences, listAssistants, getProfile, hasNoData, myOpenImport } from "@ft/db";
 import { DateText } from "@/components/DateText";
 import { PreferencesForm } from "@/components/PreferencesForm";
+import { Assistants } from "@/components/settings/Assistants";
 import { ExportData } from "@/components/settings/ExportData";
 import { ImportBackup } from "@/components/settings/ImportBackup";
 import { YourData } from "@/components/settings/YourData";
+import { mcpUrl } from "@/lib/assistant/oauth";
 import { publicEnv } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { SignOutButton } from "./SignOutButton";
@@ -26,12 +28,13 @@ export default async function SettingsPage() {
   const supabase = await createServerSupabase();
   const { data: auth } = await supabase.auth.getUser();
   const userId = auth.user?.id ?? "";
-  const [profile, preferences, empty, usage, openImport] = await Promise.all([
+  const [profile, preferences, empty, usage, openImport, assistants] = await Promise.all([
     getProfile(supabase, userId),
     getPreferences(supabase, userId),
     hasNoData(supabase),
     attachmentUsage(supabase).catch(() => null),
     myOpenImport(supabase).catch(() => null),
+    listAssistants(supabase).catch(() => null),
   ]);
   const prefs = preferences ?? DEFAULT_PREFERENCES;
   const { data } = await supabase
@@ -81,6 +84,9 @@ export default async function SettingsPage() {
           </li>
         </ul>
       </section>
+
+      {/* R11: connected AI assistants. */}
+      <Assistants address={mcpUrl()} connected={assistants} />
 
       <YourData
         empty={empty}
