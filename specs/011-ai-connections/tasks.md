@@ -26,3 +26,4 @@
 ## Phase 6: Finish
 - [x] T019 Review notes, validation, help steps, roadmap, deploy checklist
 - [ ] T020 Hosted check with Claude (needs the restored demo and the owner's approval to deploy)
+- [ ] T021 With the real Claude: Stories 1 to 3, ten report requests (SC-003) and thirty questions checked against the screens (SC-002); locally with Claude Code, then on the hosted demo
