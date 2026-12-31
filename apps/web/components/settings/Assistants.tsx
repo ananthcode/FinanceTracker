@@ -17,6 +17,8 @@ import { apiFetch } from "@/lib/api/client";
 export function Assistants({ address, connected }: { address: string; connected: AssistantConnection[] | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
+  /** The switch just used, shown at once; the page's own answer takes over when it arrives. */
+  const [asked, setAsked] = useState<{ id: string; canRecord: boolean } | null>(null);
   const [leaving, setLeaving] = useState<AssistantConnection | null>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -26,6 +28,7 @@ export function Assistants({ address, connected }: { address: string; connected:
     const res = await apiFetch(`/api/me/assistants/${c.id}`, init);
     setBusy(null);
     setLeaving(null);
+    if (!res.ok) setAsked(null);
     setStatus(res.ok ? { ok: true, text: done } : { ok: false, text: res.error?.message ?? "That did not work. Please try again." });
     router.refresh();
   }
@@ -124,16 +127,18 @@ export function Assistants({ address, connected }: { address: string; connected:
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  checked={c.canRecord}
+                  checked={asked?.id === c.id ? asked.canRecord : c.canRecord}
                   disabled={busy !== null}
                   aria-label={`Allow recording by ${c.name}`}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const canRecord = e.target.checked;
+                    setAsked({ id: c.id, canRecord });
                     void send(
                       c,
-                      { method: "PATCH", body: { canRecord: e.target.checked } },
-                      e.target.checked ? `${c.name} may now add and correct transactions when you ask.` : `${c.name} can now only look things up.`,
-                    )
-                  }
+                      { method: "PATCH", body: { canRecord } },
+                      canRecord ? `${c.name} may now add and correct transactions when you ask.` : `${c.name} can now only look things up.`,
+                    );
+                  }}
                 />
                 Allow recording
               </label>

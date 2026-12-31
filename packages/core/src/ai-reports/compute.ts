@@ -113,6 +113,10 @@ export interface ReportView {
   notes: string[];
 }
 
+/** "Income, spending and left over": one title from several names. */
+const joined = (names: readonly string[]) =>
+  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+
 /** "Everything else": what a limited list leaves out. */
 export const REST_ID = "rest";
 const MAX_CALENDAR_DAYS = 366;
@@ -279,7 +283,7 @@ export async function computeReport(design: ReportDesign, source: ReportSource, 
         const empty = series.every((s) => s.points.every((p) => p === 0n));
         const style = b.style ?? (b.categories || months.length > 18 ? "lines" : "bars");
         const begun = Math.max(1, months.filter((m) => m <= ctx.today).length);
-        return { type: b.type, begun, title: b.title ?? `${series.map((s) => s.name).join(", ") || "Trend"} by month`, width, period, months, series, style, empty };
+        return { type: b.type, begun, title: b.title ?? `${joined(series.map((s) => s.name)) || "Trend"} by month`, width, period, months, series, style, empty };
       }
       case "breakdown": {
         if (b.category && !stillThere(b.category)) return null;

@@ -59,8 +59,8 @@ export const REPORT_VIEW = `<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance Tracker report</title>
 <style>html,body{margin:0;background:transparent}
 .wait{font:14px system-ui,sans-serif;color:#777;padding:16px}
-#open{font:500 13px system-ui,sans-serif;margin:8px 0 2px;padding:8px 12px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
-[data-theme="dark"] body{color:#efefef}#open:focus-visible{outline:2px solid #257de0;outline-offset:2px}
+#open{font:500 13px system-ui,sans-serif;margin:8px 0 2px;padding:8px 12px;border-radius:8px;border:1px solid #c2c2c2;background:#fff;color:#191919;cursor:pointer}
+[data-theme="dark"] #open{border-color:#474747;background:#191919;color:#efefef}#open:focus-visible{outline:2px solid #257de0;outline-offset:2px}
 ${REPORT_CSS}</style></head>
 <body><main id="report"><p class="wait" role="status">Making the report…</p></main><button id="open" type="button" hidden>Open in Finance Tracker</button>
 <script>${SCRIPT}</script></body></html>`;
