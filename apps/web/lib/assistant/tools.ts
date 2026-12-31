@@ -35,7 +35,8 @@ import { parseCursor } from "@/lib/transactions";
 import { loadWarranties } from "@/lib/warranty-data";
 import { addTransaction, changeTransaction } from "./record";
 import { drawOptions, viewReport } from "./reports";
-import { explain, matchName, openSession, Problem, type NameKind, type Session } from "./session";
+import { matchName, Problem, type NameKind } from "./names";
+import { explain, openSession, type Session } from "./session";
 import { REPORT_HTML, REPORT_LINK, REPORT_VIEW, REPORT_VIEW_URI, VIEW_META, VIEW_MIME } from "./view";
 
 export const INSTRUCTIONS = `Finance Tracker holds the signed-in user's own money records: accounts, transactions, people, a monthly payment plan and reports.

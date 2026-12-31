@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { pdfFromJpegPages } from "@ft/core";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Dialog } from "@/components/Dialog";
@@ -31,7 +31,6 @@ function save(blob: Blob, name: string) {
 export function SavedReportView({ id, title, html, css }: { id: string | null; title: string; html: string | null; css: string }) {
   const router = useRouter();
   const { hideBalances } = useDisplay();
-  const frame = useRef<HTMLDivElement>(null);
   const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<"rename" | "delete" | null>(null);
@@ -118,7 +117,7 @@ export function SavedReportView({ id, title, html, css }: { id: string | null; t
           <p className="mt-1 text-sm">This report is hidden because Hide balances is on. Switch it off to see the report.</p>
         </div>
       ) : (
-        <div ref={frame} id="saved-report" dangerouslySetInnerHTML={{ __html: html }} />
+        <div id="saved-report" dangerouslySetInnerHTML={{ __html: html }} />
       )}
 
       {asking === "rename" && (

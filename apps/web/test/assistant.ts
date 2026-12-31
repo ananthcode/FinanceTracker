@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { Client, StreamableHTTPClientTransport, UnauthorizedError, type OAuthClientProvider } from "@modelcontextprotocol/client";
 import { GET as serverMetadata } from "@/app/.well-known/oauth-authorization-server/route";
 import { GET as resourceMetadata } from "@/app/.well-known/oauth-protected-resource/[[...path]]/route";
@@ -13,8 +14,12 @@ import { bearerRequest, newMember, type TestMember } from "./sync";
 /** A real MCP client talking to the route handlers in this process (R11 T012). Synthetic data only. */
 export const REDIRECT = "http://127.0.0.1:45454/callback";
 
+/** Each run comes from its own address (documentation range), so repeated runs do not use up each other's limits. */
+const ADDRESS = `2001:db8::${randomBytes(2).toString("hex")}:${randomBytes(2).toString("hex")}`;
+
 export const site = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const request = new Request(input, init);
+  if (!request.headers.has("x-forwarded-for")) request.headers.set("x-forwarded-for", ADDRESS);
   const { pathname } = new URL(request.url);
   const method = request.method;
   const resource = /^\/\.well-known\/oauth-protected-resource(?:\/(.*))?$/.exec(pathname);

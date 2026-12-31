@@ -2,7 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { Change, formatHlc, TransactionCreateFields, TransactionUpdateFields, type ChangeInput, type RejectionCode } from "@ft/core";
 import { getTransaction, recordAsAssistant, searchTransactions } from "@ft/db";
-import { Problem, type Session } from "./session";
+import { Problem } from "./names";
+import type { Session } from "./session";
 
 /** Recording by an assistant (R11 US3): the same changes the app sends, so the same rules apply. */
 

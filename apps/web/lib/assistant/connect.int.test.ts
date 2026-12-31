@@ -108,6 +108,17 @@ describe("connecting an assistant", () => {
     }
   });
 
+  it("slows down an address that registers too many assistants", async () => {
+    const from = `2001:db8:1::${randomUUID().slice(0, 4)}:${randomUUID().slice(0, 4)}`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) {
+      const res = await site("http://localhost:3000/api/oauth/register", { method: "POST", headers: { "x-forwarded-for": from }, body: JSON.stringify({ redirect_uris: ["https://ok.example/cb"] }) });
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 30).every((x) => x === 201)).toBe(true);
+    expect(statuses[30]).toBe(429);
+  });
+
   it("refreshing replaces the keys, and a retry right away is forgiven", async () => {
     const m = await setUpMember();
     const { memory } = await connect(m);
