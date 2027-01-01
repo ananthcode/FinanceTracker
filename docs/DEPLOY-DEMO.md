@@ -174,6 +174,9 @@ Use synthetic data only (e.g. tester `asha@example.com`).
       with "Start with suggested categories" preselected; accepting shows Expense and Income trees.
 - [ ] **People**: add a person with an opening balance; People totals show it; "Include in net
       worth" changes the Accounts net worth.
+- [ ] **AI assistants (R11)**: before deploying the web app, push the migrations. `WEB_BASE_URL` must be the public https address, because it
+      is the connection address. Then follow [the R11 quickstart](../specs/011-ai-connections/quickstart.md) with Claude, and check that
+      `https://<project-ref>.supabase.co/rest/v1/accounts` with a made-up `x-ft-assistant` header answers 401 `AI_KEY_INVALID` (the gate is on).
 - [ ] Hide-balances masks amounts; Android airplane mode shows the offline banner and queues edits.
 - [ ] Vercel function logs and Supabase logs show no errors.
 - [ ] Keep-awake workflow's next scheduled run succeeds.

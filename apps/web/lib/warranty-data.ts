@@ -35,6 +35,8 @@ export interface WarrantyRow {
 export async function loadWarranties(
   supabase: SupabaseClient,
   prefs: Preferences,
+  /** False for a connected assistant, which cannot read attachments (R11). */
+  withReceipts = true,
 ): Promise<{ today: string; active: WarrantyRow[]; expired: WarrantyRow[]; due: WarrantyRow[] }> {
   const today = todayInZone(prefs.timezone);
   const rows = await listWarranties(supabase);
@@ -42,10 +44,12 @@ export async function loadWarranties(
   const [payees, categories, receipts] = await Promise.all([
     listPayees(supabase),
     listCategories(supabase),
-    transactionsWithAttachments(
-      supabase,
-      rows.map((r) => r.id),
-    ),
+    withReceipts
+      ? transactionsWithAttachments(
+          supabase,
+          rows.map((r) => r.id),
+        )
+      : new Set<string>(),
   ]);
   const payeeName = new Map(payees.map((p) => [p.id, p.name]));
   const index = indexCategories(categories);

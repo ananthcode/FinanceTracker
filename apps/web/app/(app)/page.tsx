@@ -1,29 +1,6 @@
 import Link from "next/link";
-import {
-  addMonths,
-  countedAccounts,
-  DEFAULT_PREFERENCES,
-  monthOf,
-  movementsFromTotals,
-  peopleTotals,
-  periodOf,
-  personBalanceOf,
-  planUnpaidForSafeToSpend,
-  safeToSpend,
-  summarise,
-  todayInZone,
-} from "@ft/core";
-import {
-  balanceMovements,
-  getPreferences,
-  listAccounts,
-  listGroups,
-  listPayees,
-  monthTotals,
-  runInterestProposals,
-  searchTransactions,
-  toConfirmCount,
-} from "@ft/db";
+import { addMonths, DEFAULT_PREFERENCES, monthOf, periodOf, todayInZone } from "@ft/core";
+import { getPreferences, monthTotals, runInterestProposals, toConfirmCount } from "@ft/db";
 import { SafeToSpendCard } from "@/components/dashboard/SafeToSpendCard";
 import { Money } from "@/components/Money";
 import { PlanNudge } from "@/components/plan/PlanNudge";
@@ -31,7 +8,7 @@ import { QuickAdd } from "@/components/templates/QuickAdd";
 import { WarrantyReminders } from "@/components/warranty/WarrantyReminders";
 import { buttonVariants } from "@/components/ui/button";
 import { publicEnv } from "@/lib/env";
-import { loadPlan } from "@/lib/plan-data";
+import { loadPosition } from "@/lib/position-data";
 import { loadQuickAdd } from "@/lib/templates-data";
 import { loadWarranties } from "@/lib/warranty-data";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -60,16 +37,11 @@ export default async function DashboardPage() {
   const month = periodOf("this_month", todayIso, prefs.fyStartMonth);
   await runInterestProposals(supabase).catch(() => 0);
   const planMonthNow = monthOf(todayIso);
-  const [accounts, groups, people, totals, months, upcoming, waiting, plan, quick, warranties] = await Promise.all([
-    listAccounts(supabase),
-    listGroups(supabase),
-    listPayees(supabase, "person"),
-    balanceMovements(supabase),
+  const [{ accounts, summary, safe, owing, plan }, months, waiting, quick, warranties] = await Promise.all([
+    // Next month's plan is for the nudge's count.
+    loadPosition(supabase, prefs, [planMonthNow, addMonths(planMonthNow, 1)]),
     monthTotals(supabase, month),
-    searchTransactions(supabase, { upcoming: true, to: month.to }, null, 200),
     toConfirmCount(supabase),
-    // R7: this month's unpaid plan items lower safe to spend; next month is for the nudge's count.
-    loadPlan(supabase, prefs, [planMonthNow, addMonths(planMonthNow, 1)]),
     // R8: the first few quick-add templates.
     loadQuickAdd(supabase, prefs),
     // R9: warranty reminders due today.
@@ -101,23 +73,8 @@ export default async function DashboardPage() {
     );
   }
 
-  const movements = movementsFromTotals(accounts, totals.accounts);
-  const summary = summarise(accounts, { view: prefs.accountsView, groups, people, movements, personMovements: totals.people });
-  // Safe to spend counts accounts as net worth does, without people (money they owe is not in hand).
-  const counted = countedAccounts([...summary.sections.flatMap((s) => s.rows), ...summary.archived]);
-  const safe = safeToSpend({
-    heldMinor: counted.heldMinor,
-    cardOwedMinor: counted.cardOwedMinor,
-    countedAccountIds: counted.ids,
-    upcoming: upcoming.rows,
-    monthEnd: month.to,
-    bufferMinor: BigInt(prefs.bufferMinor),
-    // Unpaid plan items not already counted as card owed or as an upcoming transaction (R7 FR-018).
-    planUnpaidMinor: planUnpaidForSafeToSpend(plan.views.get(planMonthNow)!, new Map(plan.items.map((i) => [i.id, i])), counted.ids, month.to),
-  });
   const thisMonth = months[0] ?? { incomeMinor: 0n, spendingMinor: 0n };
   const net = thisMonth.incomeMinor - thisMonth.spendingMinor;
-  const owing = peopleTotals(people, (p) => personBalanceOf(p, totals.people));
 
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-6">

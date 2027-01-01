@@ -55,14 +55,14 @@ export function transactionFromRow(r: Raw): TransactionView {
   };
 }
 
-const COLUMNS =
+export const TRANSACTION_COLUMNS =
   "id, date, time_of_day, kind, flow, account_id, to_account_id, amount_minor::text, payee_id, person_action, " +
   "category_id, lines, tag_ids, notes, reference, status, confirmed, generated, interest_month, user_edited, state, plan_item_id, plan_month, " +
   "warranty_until, warranty_note, warranty_dismissed";
 
 /** One of the caller's transactions, or null (also for deleted ones). */
 export async function getTransaction(db: SupabaseClient, id: string): Promise<TransactionView | null> {
-  const { data, error } = await db.from("transactions").select(COLUMNS).eq("id", id).eq("state", "active").maybeSingle();
+  const { data, error } = await db.from("transactions").select(TRANSACTION_COLUMNS).eq("id", id).eq("state", "active").maybeSingle();
   if (error) throw new Error(`TRANSACTIONS_READ_FAILED: ${error.code ?? ""}`);
   return data ? transactionFromRow(data as unknown as Raw) : null;
 }
@@ -123,7 +123,7 @@ export async function searchTransactions(
 export async function listWarranties(db: SupabaseClient): Promise<TransactionView[]> {
   const { data, error } = await db
     .from("transactions")
-    .select(COLUMNS)
+    .select(TRANSACTION_COLUMNS)
     .eq("state", "active")
     .not("warranty_until", "is", null)
     .order("warranty_until")

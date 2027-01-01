@@ -11,7 +11,19 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "_apply_account":
+            "_ai_disconnect":
+{ Args: { "p_connection": string,"p_reason": string }; Returns: boolean
+                           },
+"_ai_issue":
+{ Args: { "p_access_hash": string,"p_connection": string,"p_refresh_hash": string }; Returns: undefined
+                           },
+"_ai_redirect_known":
+{ Args: { "p_uri": string,"p_uris": (string)[] }; Returns: boolean
+                           },
+"_ai_redirect_valid":
+{ Args: { "p_uri": string }; Returns: boolean
+                           },
+"_apply_account":
 { Args: { "p_change_id": string,"p_fields": Json,"p_hlc": string,"p_id": string,"p_kind": string,"p_options": Json,"p_received_at": string,"p_user": string }; Returns: Json
                            },
 "_apply_attachment":
@@ -92,6 +104,14 @@ export type Database = {
 "_merge_tag":
 { Args: { "p_hlc": string,"p_source": string,"p_target": string,"p_user": string }; Returns: undefined
                            },
+"_my_import":
+{ Args: { "p_import": string }; Returns: unknown
+                          SetofOptions: {
+        from: "*"
+        to: "imports"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "_my_reset_seq":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -131,6 +151,9 @@ export type Database = {
 "_set_change_context":
 { Args: { "p_change_id": string,"p_merge": Json,"p_renamed": boolean }; Returns: undefined
                            },
+"_user_data_empty":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "_uuid_array":
 { Args: { "p": Json }; Returns: (string)[]
                            },
@@ -168,6 +191,51 @@ export type Database = {
               "created_at": string,"display_name": string,"email": string,"last_sign_in_at": string,"role": Database["public"]['Enums']["user_role"],"status": Database["public"]['Enums']["access_status"],"user_id": string
             }[]
                            },
+"ai_approve":
+{ Args: { "p_can_record": boolean,"p_challenge": string,"p_client": string,"p_code_hash": string,"p_redirect_uri": string }; Returns: string
+                           },
+"ai_client_for_approval":
+{ Args: { "p_client": string,"p_redirect_uri": string }; Returns: Json
+                           },
+"ai_disconnect":
+{ Args: { "p_connection": string }; Returns: boolean
+                           },
+"ai_exchange_code":
+{ Args: { "p_access_hash": string,"p_challenge": string,"p_client": string,"p_code_hash": string,"p_redirect_uri": string,"p_refresh_hash": string }; Returns: Json
+                           },
+"ai_gate":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"ai_identify":
+{ Args: { "p_key": string }; Returns: Json
+                           },
+"ai_record":
+{ Args: { "p_changes": Json }; Returns: Json
+                           },
+"ai_refresh":
+{ Args: { "p_access_hash": string,"p_client": string,"p_key_hash": string,"p_refresh_hash": string }; Returns: Json
+                           },
+"ai_register_client":
+{ Args: { "p_name": string,"p_redirect_uris": (string)[] }; Returns: string
+                           },
+"ai_report_delete":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"ai_report_rename":
+{ Args: { "p_id": string,"p_title": string }; Returns: boolean
+                           },
+"ai_report_save":
+{ Args: { "p_design": Json,"p_id": string,"p_title": string }; Returns: string
+                           },
+"ai_revoke":
+{ Args: { "p_client": string,"p_key_hash": string }; Returns: undefined
+                           },
+"ai_set_recording":
+{ Args: { "p_can_record": boolean,"p_connection": string }; Returns: boolean
+                           },
+"ai_touch":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "apply_changes":
 { Args: { "p_changes": Json,"p_device": string }; Returns: Json
                            },
@@ -180,11 +248,17 @@ export type Database = {
 "category_has_activity":
 { Args: { "p_category": string }; Returns: boolean
                            },
+"category_month_totals":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "category_payee_totals":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "clear_failed_sign_ins":
 { Args: { "p_email": string }; Returns: undefined
+                           },
+"day_totals":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "health":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -195,11 +269,26 @@ export type Database = {
 "hook_custom_access_token":
 { Args: { "event": Json }; Returns: Json
                            },
+"import_abort":
+{ Args: { "p_import": string }; Returns: Json
+                           },
+"import_begin":
+{ Args: { "p_device": string }; Returns: string
+                           },
+"import_chunk":
+{ Args: { "p_changes": Json,"p_import": string }; Returns: Json
+                           },
+"import_finish":
+{ Args: { "p_categories_start": string,"p_import": string,"p_interest": Json }; Returns: Json
+                           },
 "is_active_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "load_demo_data":
 { Args: { "p_changes": Json,"p_device": string }; Returns: Json
+                           },
+"log_export":
+{ Args: { "p_counts": Json,"p_device": string,"p_files": boolean,"p_format": string,"p_from": string,"p_locked": boolean,"p_to": string }; Returns: undefined
                            },
 "merge_field_versions":
 { Args: { "p_fields": (string)[],"p_hlc": string,"p_received_at": string,"p_versions": Json }; Returns: Json
@@ -211,6 +300,9 @@ export type Database = {
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "my_attachment_usage":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_open_import":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_orphan_attachment_files":
@@ -318,6 +410,34 @@ isOneToOne: false
       referencedRelation: "account_groups"
       referencedColumns: ["id","user_id"]
     }
+                  ]
+                },"ai_connections": {
+                  Row: {
+                    "approved_at": string,"can_record": boolean,"client_id": string,"host": string,"id": string,"last_used_at": string | null,"name": string,"revoked_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string,"can_record"?: boolean,"client_id": string,"host": string,"id"?: string,"last_used_at"?: string | null,"name": string,"revoked_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "approved_at"?: string,"can_record"?: boolean,"client_id"?: string,"host"?: string,"id"?: string,"last_used_at"?: string | null,"name"?: string,"revoked_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_reports": {
+                  Row: {
+                    "created_at": string,"design": NonNullable<Json>,"id": string,"made_by": string | null,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"design": NonNullable<Json>,"id"?: string,"made_by"?: string | null,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"design"?: NonNullable<Json>,"id"?: string,"made_by"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"attachments": {
                   Row: {
@@ -642,7 +762,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "access_status": "active"|"disabled","account_type": "bank"|"cash"|"wallet"|"credit_card","accounts_view": "by_type"|"my_groups","audit_action": "invitation_created"|"invitation_resent"|"invitation_revoked"|"invitation_accepted"|"invitation_expired"|"invitation_delivery_failed"|"owner_recovered"|"user_disabled"|"user_enabled"|"user_erased"|"sign_in_succeeded"|"sign_in_failed"|"sign_in_locked"|"password_reset_requested"|"password_reset_completed"|"signed_out"|"preference_changed"|"setup_completed"|"app_lock_enabled"|"app_lock_disabled"|"account_created"|"account_edited"|"account_reordered"|"account_archived"|"account_restored"|"account_deleted"|"account_sync_renamed"|"account_group_created"|"account_group_renamed"|"account_group_reordered"|"account_group_deleted"|"category_created"|"category_edited"|"category_moved"|"category_hidden"|"category_unhidden"|"category_merged"|"category_deleted"|"category_sync_renamed"|"tag_created"|"tag_renamed"|"tag_merged"|"tag_deleted"|"tag_sync_renamed"|"payee_created"|"payee_edited"|"payee_hidden"|"payee_unhidden"|"payee_merged"|"payee_deleted"|"payee_sync_renamed"|"transaction_created"|"transaction_edited"|"transaction_confirmed"|"transaction_deleted"|"person_rate_created"|"person_rate_edited"|"person_rate_deleted"|"category_relocated"|"payee_relocated"|"demo_data_loaded"|"data_reset"|"plan_item_created"|"plan_item_edited"|"plan_item_deleted"|"plan_month_created"|"plan_month_edited"|"template_created"|"template_edited"|"template_deleted"|"template_hidden"|"template_unhidden"|"template_reordered"|"attachment_created"|"attachment_edited"|"attachment_deleted","categories_start": "suggested"|"empty","category_kind": "expense"|"income","date_format": "dd-MMM-yyyy"|"dd/MM/yyyy"|"yyyy-MM-dd","interest_mode": "none"|"automatic"|"manual","invitation_delivery_status": "sent"|"failed","invitation_status": "pending"|"accepted"|"revoked"|"superseded","money_flow": "out"|"in","number_format": "indian"|"international","payee_kind": "business"|"person","person_action": "lent"|"repaid_to"|"paid_on_behalf"|"borrowed"|"received_back"|"collected_on_behalf"|"adjustment","plan_frequency": "monthly"|"every_n_months"|"yearly"|"one_off","plan_target": "payee"|"card"|"person","record_state": "active"|"archived"|"deleted","statement_sign": "they_owe_positive"|"i_owe_positive","transaction_kind": "expense"|"income"|"refund"|"transfer"|"person"|"interest","transaction_status": "uncleared"|"cleared"|"follow_up"|"void","user_role": "owner"|"member"
+            "access_status": "active"|"disabled","account_type": "bank"|"cash"|"wallet"|"credit_card","accounts_view": "by_type"|"my_groups","audit_action": "invitation_created"|"invitation_resent"|"invitation_revoked"|"invitation_accepted"|"invitation_expired"|"invitation_delivery_failed"|"owner_recovered"|"user_disabled"|"user_enabled"|"user_erased"|"sign_in_succeeded"|"sign_in_failed"|"sign_in_locked"|"password_reset_requested"|"password_reset_completed"|"signed_out"|"preference_changed"|"setup_completed"|"app_lock_enabled"|"app_lock_disabled"|"account_created"|"account_edited"|"account_reordered"|"account_archived"|"account_restored"|"account_deleted"|"account_sync_renamed"|"account_group_created"|"account_group_renamed"|"account_group_reordered"|"account_group_deleted"|"category_created"|"category_edited"|"category_moved"|"category_hidden"|"category_unhidden"|"category_merged"|"category_deleted"|"category_sync_renamed"|"tag_created"|"tag_renamed"|"tag_merged"|"tag_deleted"|"tag_sync_renamed"|"payee_created"|"payee_edited"|"payee_hidden"|"payee_unhidden"|"payee_merged"|"payee_deleted"|"payee_sync_renamed"|"transaction_created"|"transaction_edited"|"transaction_confirmed"|"transaction_deleted"|"person_rate_created"|"person_rate_edited"|"person_rate_deleted"|"category_relocated"|"payee_relocated"|"demo_data_loaded"|"data_reset"|"plan_item_created"|"plan_item_edited"|"plan_item_deleted"|"plan_month_created"|"plan_month_edited"|"template_created"|"template_edited"|"template_deleted"|"template_hidden"|"template_unhidden"|"template_reordered"|"attachment_created"|"attachment_edited"|"attachment_deleted"|"data_exported"|"data_imported"|"data_import_undone"|"ai_connected"|"ai_disconnected"|"ai_recording_changed"|"ai_report_saved"|"ai_report_deleted","categories_start": "suggested"|"empty","category_kind": "expense"|"income","date_format": "dd-MMM-yyyy"|"dd/MM/yyyy"|"yyyy-MM-dd","interest_mode": "none"|"automatic"|"manual","invitation_delivery_status": "sent"|"failed","invitation_status": "pending"|"accepted"|"revoked"|"superseded","money_flow": "out"|"in","number_format": "indian"|"international","payee_kind": "business"|"person","person_action": "lent"|"repaid_to"|"paid_on_behalf"|"borrowed"|"received_back"|"collected_on_behalf"|"adjustment","plan_frequency": "monthly"|"every_n_months"|"yearly"|"one_off","plan_target": "payee"|"card"|"person","record_state": "active"|"archived"|"deleted","statement_sign": "they_owe_positive"|"i_owe_positive","transaction_kind": "expense"|"income"|"refund"|"transfer"|"person"|"interest","transaction_status": "uncleared"|"cleared"|"follow_up"|"void","user_role": "owner"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -762,7 +882,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_status": ["active", "disabled"],"account_type": ["bank", "cash", "wallet", "credit_card"],"accounts_view": ["by_type", "my_groups"],"audit_action": ["invitation_created", "invitation_resent", "invitation_revoked", "invitation_accepted", "invitation_expired", "invitation_delivery_failed", "owner_recovered", "user_disabled", "user_enabled", "user_erased", "sign_in_succeeded", "sign_in_failed", "sign_in_locked", "password_reset_requested", "password_reset_completed", "signed_out", "preference_changed", "setup_completed", "app_lock_enabled", "app_lock_disabled", "account_created", "account_edited", "account_reordered", "account_archived", "account_restored", "account_deleted", "account_sync_renamed", "account_group_created", "account_group_renamed", "account_group_reordered", "account_group_deleted", "category_created", "category_edited", "category_moved", "category_hidden", "category_unhidden", "category_merged", "category_deleted", "category_sync_renamed", "tag_created", "tag_renamed", "tag_merged", "tag_deleted", "tag_sync_renamed", "payee_created", "payee_edited", "payee_hidden", "payee_unhidden", "payee_merged", "payee_deleted", "payee_sync_renamed", "transaction_created", "transaction_edited", "transaction_confirmed", "transaction_deleted", "person_rate_created", "person_rate_edited", "person_rate_deleted", "category_relocated", "payee_relocated", "demo_data_loaded", "data_reset", "plan_item_created", "plan_item_edited", "plan_item_deleted", "plan_month_created", "plan_month_edited", "template_created", "template_edited", "template_deleted", "template_hidden", "template_unhidden", "template_reordered", "attachment_created", "attachment_edited", "attachment_deleted"],"categories_start": ["suggested", "empty"],"category_kind": ["expense", "income"],"date_format": ["dd-MMM-yyyy", "dd/MM/yyyy", "yyyy-MM-dd"],"interest_mode": ["none", "automatic", "manual"],"invitation_delivery_status": ["sent", "failed"],"invitation_status": ["pending", "accepted", "revoked", "superseded"],"money_flow": ["out", "in"],"number_format": ["indian", "international"],"payee_kind": ["business", "person"],"person_action": ["lent", "repaid_to", "paid_on_behalf", "borrowed", "received_back", "collected_on_behalf", "adjustment"],"plan_frequency": ["monthly", "every_n_months", "yearly", "one_off"],"plan_target": ["payee", "card", "person"],"record_state": ["active", "archived", "deleted"],"statement_sign": ["they_owe_positive", "i_owe_positive"],"transaction_kind": ["expense", "income", "refund", "transfer", "person", "interest"],"transaction_status": ["uncleared", "cleared", "follow_up", "void"],"user_role": ["owner", "member"]
+            "access_status": ["active", "disabled"],"account_type": ["bank", "cash", "wallet", "credit_card"],"accounts_view": ["by_type", "my_groups"],"audit_action": ["invitation_created", "invitation_resent", "invitation_revoked", "invitation_accepted", "invitation_expired", "invitation_delivery_failed", "owner_recovered", "user_disabled", "user_enabled", "user_erased", "sign_in_succeeded", "sign_in_failed", "sign_in_locked", "password_reset_requested", "password_reset_completed", "signed_out", "preference_changed", "setup_completed", "app_lock_enabled", "app_lock_disabled", "account_created", "account_edited", "account_reordered", "account_archived", "account_restored", "account_deleted", "account_sync_renamed", "account_group_created", "account_group_renamed", "account_group_reordered", "account_group_deleted", "category_created", "category_edited", "category_moved", "category_hidden", "category_unhidden", "category_merged", "category_deleted", "category_sync_renamed", "tag_created", "tag_renamed", "tag_merged", "tag_deleted", "tag_sync_renamed", "payee_created", "payee_edited", "payee_hidden", "payee_unhidden", "payee_merged", "payee_deleted", "payee_sync_renamed", "transaction_created", "transaction_edited", "transaction_confirmed", "transaction_deleted", "person_rate_created", "person_rate_edited", "person_rate_deleted", "category_relocated", "payee_relocated", "demo_data_loaded", "data_reset", "plan_item_created", "plan_item_edited", "plan_item_deleted", "plan_month_created", "plan_month_edited", "template_created", "template_edited", "template_deleted", "template_hidden", "template_unhidden", "template_reordered", "attachment_created", "attachment_edited", "attachment_deleted", "data_exported", "data_imported", "data_import_undone", "ai_connected", "ai_disconnected", "ai_recording_changed", "ai_report_saved", "ai_report_deleted"],"categories_start": ["suggested", "empty"],"category_kind": ["expense", "income"],"date_format": ["dd-MMM-yyyy", "dd/MM/yyyy", "yyyy-MM-dd"],"interest_mode": ["none", "automatic", "manual"],"invitation_delivery_status": ["sent", "failed"],"invitation_status": ["pending", "accepted", "revoked", "superseded"],"money_flow": ["out", "in"],"number_format": ["indian", "international"],"payee_kind": ["business", "person"],"person_action": ["lent", "repaid_to", "paid_on_behalf", "borrowed", "received_back", "collected_on_behalf", "adjustment"],"plan_frequency": ["monthly", "every_n_months", "yearly", "one_off"],"plan_target": ["payee", "card", "person"],"record_state": ["active", "archived", "deleted"],"statement_sign": ["they_owe_positive", "i_owe_positive"],"transaction_kind": ["expense", "income", "refund", "transfer", "person", "interest"],"transaction_status": ["uncleared", "cleared", "follow_up", "void"],"user_role": ["owner", "member"]
           }
         }
 } as const

@@ -12,3 +12,5 @@ export * from "./repositories/plan";
 export * from "./repositories/templates";
 export * from "./repositories/attachments";
 export * from "./repositories/imports";
+export * from "./repositories/assistants";
+export * from "./repositories/ai-reports";

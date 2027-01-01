@@ -1,3 +1,4 @@
+import { safeReturn } from "@/lib/transactions";
 import { SignInForm } from "./SignInForm";
 
 const NOTICES: Record<string, string> = {
@@ -12,7 +13,7 @@ const NOTICES: Record<string, string> = {
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const params = await searchParams;
   const key = String(params.reason ?? params.error ?? "");
-  const next = typeof params.next === "string" && params.next.startsWith("/") && !params.next.startsWith("//") ? params.next : "/";
+  const next = safeReturn(params.next, "/");
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-6">
       <h1 className="text-2xl font-semibold">Sign in</h1>
